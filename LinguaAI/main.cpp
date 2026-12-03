@@ -96,6 +96,21 @@ int main() {
             cout << "Goodbye!" << endl;
             break;
         }
+        else if (choice == "6") {
+            app.quiz();
+        }
+        else if (choice == "8") {
+            app.runRevision();
+        }
+        else if (choice == "9") {
+            app.flashcards();
+        }
+        else if (choice == "10") {
+            app.recommend(5);
+        }
+        else if (choice == "11") {
+            app.stats();
+        }
         else {
             cout << "Invalid choice, try again." << endl;
         }
