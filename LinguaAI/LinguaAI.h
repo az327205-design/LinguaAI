@@ -267,4 +267,76 @@ public:
         }
         cout << endl << "Revision finished." << endl;
     }
+
+    void flashcards() {
+        if (total == 0) {
+            cout << "Deck is empty." << endl;
+            return;
+        }
+        CircularLinkedList deck;
+        int n;
+        Word** A = allWords(n);
+        for (int i = 0; i < n; i++) {
+            deck.insert(A[i]);
+        }
+        delete[] A;
+        deck.flashcards();
+    }
+
+    void recommend(int k) {
+        if (total == 0) {
+            cout << "No words yet." << endl;
+            return;
+        }
+        int hn;
+        Word** H = buildHeap(hn);
+        cout << "Recommended practice (most needed first):" << endl;
+        for (int i = 1; i <= k && hn > 0; i++) {
+            Word* w = Delete(H, hn);
+            cout << i << ". " << w->text << " (score " << w->score << ") - ";
+            if (w->attempts() == 0) {
+                cout << "not practised yet";
+            }
+            else if (w->wrong > w->correct) {
+                cout << "many mistakes (" << w->wrong << " wrong)";
+            }
+            else if (w->nextReviewDay < today) {
+                cout << "overdue for revision";
+            }
+            else {
+                cout << "keep practising (level " << w->level << ")";
+            }
+            cout << endl;
+        }
+        delete[] H;
+    }
+
+    void stats() {
+        int c = 0;
+        int wr = 0;
+        int mastered = 0;
+        int due = 0;
+        int n;
+        Word** A = allWords(n);
+        for (int i = 0; i < n; i++) {
+            c = c + A[i]->correct;
+            wr = wr + A[i]->wrong;
+            if (A[i]->level >= 4) {
+                mastered++;
+            }
+            if (A[i]->nextReviewDay <= today) {
+                due++;
+            }
+        }
+        delete[] A;
+
+        cout << "Day " << today << " | words: " << total << " | mastered: " << mastered
+            << " | due today: " << due << endl;
+        cout << "Answers: " << (c + wr) << " (correct " << c << ", wrong " << wr << ")";
+        if (c + wr > 0) {
+            cout << "  accuracy " << (c * 100 / (c + wr)) << "%";
+        }
+        cout << endl;
+    }
+
 };
