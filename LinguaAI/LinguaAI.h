@@ -39,6 +39,18 @@ private:
         return A;
     }
 
+    Word** buildHeap(int& hn) {
+        int n;
+        Word** A = allWords(n);
+        Word** H = new Word * [n + 1];
+        hn = 0;
+        for (int i = 0; i < n; i++) {
+            A[i]->score = A[i]->priority(today);
+            Insert(H, hn, A[i]);
+        }
+        delete[] A;
+        return H;
+    }
 
     void applyAnswer(Word* w, bool correct) {
         UndoRecord r;
@@ -177,5 +189,82 @@ public:
     void nextDay() {
         today++;
         cout << "It is now day " << today << "." << endl;
+    }
+
+    void quiz() {
+        if (total == 0) {
+            cout << "Add some words first." << endl;
+            return;
+        }
+
+        int count = 5;                         
+        int hn;
+        Word** H = buildHeap(hn);
+        Queue questions(count + 1);            
+        for (int i = 0; i < count && hn > 0; i++) {
+            questions.enqueue(Delete(H, hn));  
+        }
+        delete[] H;
+
+        int right = 0;
+        int asked = 0;
+        while (!questions.isEmpty()) {
+            Word* w = questions.dequeue();
+            cout << endl << (asked + 1) << ") What is the word for \"" << w->meaning << "\"? ("
+                << w->text.length() << " letters, starts with " << w->text[0] << ")" << endl;
+            cout << "> ";
+            string answer;
+            cin >> answer;
+
+            bool ok = (toLower(answer) == w->text);
+            applyAnswer(w, ok);
+            asked++;
+            if (ok) {
+                right++;
+                cout << "Correct!" << endl;
+            }
+            else {
+                cout << "Wrong. The answer is: " << w->text << endl;
+            }
+        }
+        cout << endl << "Quiz finished: " << right << " out of " << asked << " correct." << endl;
+    }
+
+    int scheduleRevision(Queue& revisionQueue) {
+        int hn;
+        int due = 0;
+        Word** H = buildHeap(hn);
+        while (hn > 0) {
+            Word* w = Delete(H, hn);
+            if (w->nextReviewDay <= today) {
+                revisionQueue.enqueue(w);
+                due++;
+            }
+        }
+        delete[] H;
+        return due;
+    }
+
+    void runRevision() {
+        Queue revisionQueue(total + 1);
+        int due = scheduleRevision(revisionQueue);
+        if (due == 0) {
+            cout << "Nothing is due for revision today (day " << today << ")." << endl;
+            return;
+        }
+
+        cout << due << " word(s) due for revision." << endl;
+        while (!revisionQueue.isEmpty()) {
+            Word* w = revisionQueue.dequeue();
+            string input;
+            cout << endl << "Word: " << w->text << endl;
+            cout << "Type any letter + Enter to see the meaning: ";
+            cin >> input;
+            cout << "Meaning: " << w->meaning << endl;
+            cout << "Did you remember it? (y/n): ";
+            cin >> input;
+            applyAnswer(w, input == "y" || input == "Y");
+        }
+        cout << endl << "Revision finished." << endl;
     }
 };
