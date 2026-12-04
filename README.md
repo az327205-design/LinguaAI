@@ -1,7 +1,5 @@
 # LinguaAI - Intelligent Language Learning Assistant
 
-A Data Structures course project written in C++.
-
 LinguaAI is a console program that helps a learner build vocabulary. It stores words, runs quizzes, tracks quiz performance, schedules revision, and recommends what to practise next based on the learner's mistakes and proficiency.
 
 ## Team
