@@ -79,6 +79,12 @@ button.link{border:0;background:none;padding:2px 9px;color:var(--muted);font-siz
 button.link:hover{color:#fff;background:var(--bad);transform:none}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .row>input{flex:1 1 140px}
+.dicthead{display:flex;align-items:center}
+.dicthead h2{flex:1;margin:0}
+#dictToggle{padding:6px 12px;font-size:13px}
+.hiddenNote{display:none;padding:22px 16px;margin:12px 0;border:2px dashed color-mix(in srgb,var(--c-amber) 55%,var(--line));
+  border-radius:14px;text-align:center;color:var(--muted);background:color-mix(in srgb,var(--c-amber) 7%,transparent)}
+.hiddenNote b{display:block;color:var(--text);margin-bottom:2px}
 .search{position:relative}
 .search input{width:100%;padding-left:38px}
 .search::before{content:"\1F50D";position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px;opacity:.7}
@@ -117,13 +123,13 @@ td b{color:var(--accent)}
 .stage:not(.idle) .badge{display:inline-block}
 .prompt{font-size:21px;font-weight:700;white-space:pre-line}
 .stage.idle .prompt{font-size:15px;font-weight:400;color:var(--muted)}
-.stage.idle::after{content:"\1F393";position:absolute;right:16px;bottom:8px;font-size:38px;opacity:.25}
+)HTML";
+    page += R"HTML(.stage.idle::after{content:"\1F393";position:absolute;right:16px;bottom:8px;font-size:38px;opacity:.25}
 #answer{width:100%;margin-bottom:10px;font-size:17px}
 .fb{min-height:26px;margin-top:10px;font-weight:700}
 .fb:not(:empty){padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--muted) 12%,transparent)}
 .fb.good{color:var(--good);background:color-mix(in srgb,var(--good) 14%,transparent)}
-)HTML";
-    page += R"HTML(.fb.bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.fb.bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
 .fb.warn{color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent)}
 .tools{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 pre.msg{margin:0;white-space:pre-wrap;font:13px/1.55 ui-monospace,Consolas,monospace;min-height:70px;padding:12px 14px;border-radius:12px;
@@ -149,13 +155,19 @@ pre.msg{margin:0;white-space:pre-wrap;font:13px/1.55 ui-monospace,Consolas,monos
 <main>
   <div class="col">
     <section class="card" style="--k:var(--c-indigo)">
-      <h2><span class="ic">&#128214;</span>Dictionary <span class="sub">(BST, alphabetical order)</span></h2>
+      <div class="dicthead" style="margin-bottom:14px">
+        <h2><span class="ic">&#128214;</span>Dictionary <span class="sub">(BST, alphabetical order)</span></h2>
+        <button class="soft" style="--k:var(--c-amber)" id="dictToggle" hidden>&#128065; Show dictionary</button>
+      </div>
+      <div class="hiddenNote" id="dictNote"><b>&#128274; Dictionary hidden during study</b>No peeking at the answers! Press "Show dictionary" if you really need it.</div>
+      <div id="dictList">
       <div class="search"><input id="search" type="search" placeholder="Search by prefix..." autocomplete="off"></div>
       <div class="tablewrap">
         <table>
           <thead><tr><th>Word</th><th>Meaning</th><th class="num">Diff.</th><th>Level</th><th class="num">Right</th><th class="num">Wrong</th><th class="num">Due day</th><th></th></tr></thead>
           <tbody id="rows"></tbody>
         </table>
+      </div>
       </div>
       <div class="row">
         <input id="word" placeholder="Word" autocomplete="off">
@@ -222,7 +234,15 @@ pre.msg{margin:0;white-space:pre-wrap;font:13px/1.55 ui-monospace,Consolas,monos
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const IDLE = 'Choose Quiz, Revision or Flashcards to start studying.';
-let mode = 'none', cur = {}, revealed = false;
+let mode = 'none', cur = {}, revealed = false, dictShown = true;
+function applyDict() {
+  const studying = mode !== 'none', show = !studying || dictShown;
+  $('dictList').hidden = !show;
+  $('dictNote').style.display = show ? 'none' : 'block';
+  $('dictToggle').hidden = !studying;
+  $('dictToggle').innerHTML = dictShown ? '&#128584; Hide dictionary' : '&#128065; Show dictionary';
+}
+function studyStarted() { dictShown = false; applyDict(); }
 
 async function api(path, data) {
   try {
@@ -273,7 +293,8 @@ async function addWord() {
   if (r.ok) { $('word').value = ''; $('meaning').value = ''; $('word').focus(); refresh(); }
 }
 
-async function removeWord(w) {
+)HTML";
+    page += R"HTML(async function removeWord(w) {
   const extra = mode !== 'none' ? '\n\nThis also ends the current study session.' : '';
   if (!confirm('Remove "' + w + '"?' + extra)) return;
   const r = await api('/api/remove', {word: w});
@@ -297,18 +318,18 @@ function idle(text) {
   const p = $('prompt'); p.textContent = text || IDLE; p.className = 'prompt idle';
   $('stage').className = 'stage idle';
   controls(false, false, false);
+  dictShown = true; applyDict();
 }
 
 async function startQuiz() {
   const r = await api('/api/quiz/start', {});
   fb('');
   if (!r.ok) { say(r.msg); return; }
-  mode = 'quiz'; cur = r; renderQuiz();
+  mode = 'quiz'; cur = r; renderQuiz(); studyStarted();
 }
 function renderQuiz() {
   setPrompt(cur.text);
-)HTML";
-    page += R"HTML(  controls(true, true, false);
+  controls(true, true, false);
   $('b1').textContent = 'Submit answer';
   $('answer').value = '';
   $('answer').focus();
@@ -318,7 +339,7 @@ async function startRev() {
   const r = await api('/api/rev/start', {});
   fb('');
   if (!r.ok) { idle(); fb(r.msg, 'warn'); return; }
-  mode = 'rev'; cur = r; revealed = false; fb(r.msg); renderRev();
+  mode = 'rev'; cur = r; revealed = false; fb(r.msg); renderRev(); studyStarted();
 }
 function renderRev() {
   let t = 'Revision ' + cur.index + '\nWord:  ' + cur.word;
@@ -340,7 +361,7 @@ async function startCards() {
   const r = await api('/api/cards/start', {});
   fb('');
   if (!r.ok) { say(r.msg); return; }
-  mode = 'card'; cur = r; revealed = false; renderCard();
+  mode = 'card'; cur = r; revealed = false; renderCard(); studyStarted();
 }
 function renderCard() {
   let t = 'Card ' + cur.index + '\n' + cur.word;
@@ -400,6 +421,7 @@ $('quiz').addEventListener('click', startQuiz);
 $('rev').addEventListener('click', startRev);
 $('cards').addEventListener('click', startCards);
 $('stop').addEventListener('click', stopStudy);
+$('dictToggle').addEventListener('click', () => { dictShown = !dictShown; applyDict(); });
 $('b1').addEventListener('click', primary);
 $('b2').addEventListener('click', secondary);
 $('recommend').addEventListener('click', recommend);
@@ -416,4 +438,3 @@ say('Welcome to LinguaAI!\nThe sample Spanish words are loaded. Start a quiz, a 
 )HTML";
     return page;
 }
-
