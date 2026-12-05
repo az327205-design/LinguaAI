@@ -44,5 +44,11 @@
     <ClInclude Include="LinguaAI.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="LinguaAIGui.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="WebUI.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

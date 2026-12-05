@@ -11,7 +11,7 @@
 using namespace std;
 
 class LinguaAI {
-private:
+protected:
     HashTable table;
     BST dictionary;
     Stack history;
@@ -170,7 +170,7 @@ public:
             cout << "No words start with that prefix." << endl;
         }
     }
-    
+
 
     bool undoLastAnswer() {
         if (history.isEmpty()) {
@@ -197,12 +197,12 @@ public:
             return;
         }
 
-        int count = 5;                         
+        int count = 5;
         int hn;
         Word** H = buildHeap(hn);
-        Queue questions(count + 1);            
+        Queue questions(count + 1);
         for (int i = 0; i < count && hn > 0; i++) {
-            questions.enqueue(Delete(H, hn));  
+            questions.enqueue(Delete(H, hn));
         }
         delete[] H;
 

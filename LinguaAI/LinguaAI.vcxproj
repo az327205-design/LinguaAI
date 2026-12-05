@@ -131,8 +131,10 @@
     <ClInclude Include="Hashtable.h" />
     <ClInclude Include="Heap.h" />
     <ClInclude Include="LinguaAI.h" />
+    <ClInclude Include="LinguaAIGui.h" />
     <ClInclude Include="Queue.h" />
     <ClInclude Include="Stack.h" />
+    <ClInclude Include="WebUI.h" />
     <ClInclude Include="Word.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

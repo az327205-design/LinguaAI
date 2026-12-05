@@ -29,11 +29,14 @@ public:
         }
         delete head;
     }
+    CNode* getHead() {      // used by the web layer to walk the deck
+        return head;
+    }
     void insert(Word* data) {
         CNode* newNode = new CNode(data);
         if (head == nullptr) {
             head = newNode;
-            head->next = head;  
+            head->next = head;
         }
         else {
             CNode* temp = head;
